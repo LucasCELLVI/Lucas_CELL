@@ -85,7 +85,7 @@ On `2–4 GB` GPUs, older runtimes faced a harsh trade-off: disabling two-sided 
 
 ### 3. AMD Radeon (`0x1002`) Shader Translator & Queue Protections
 - **Fat Structured-Buffer Splitting:** Automatically splits wide structured-buffer cascades in translated DXIL shaders to prevent register-spill hangs inside `amdxc64.dll`.
-- **Wave64 & Typed-UAV Lowering:** Cleanly handles Wave64 lane/ballot masks, null typed-UAV views, and glass alpha-prepass hazards on AMD architectures.
+- **Wave64 & Sub-Wave32 Lowering (`WaveLaneCountMin = 64` Fix):** Automatically lowers console Wave32 compute shaders (`WaveActiveOp`, `WavePrefixOp`, `WaveActiveBallot`, `WaveReadLaneAt`, `WaveReadLaneFirst`, `v_mbcnt`) into isolated 32-lane sub-halves inside 64-lane waves on Wave64-only GPUs (AMD GCN4 Polaris & AMD Vega), and falls back cleanly on adapters without hardware Conservative Rasterization (`ConservativeRasterizationTier = 0`).
 - **Non-ReBAR Submission Guard:** Automatically sets `RELAY=0` on AMD Radeon and `<= 3.5 GB` non-Upload-Heap adapters to prevent asynchronous fence-ahead timeouts (`0x887A0006` / `0x887A0005`).
 - **SM 6.0 Non-Barycentric Hardware Lowering (Legacy & Budget GPUs):** Automatically detects GPUs without SM 6.1 hardware `SV_Barycentrics` (`BarycentricsSupported == false`, such as NVIDIA Pascal `GTX 10-series` / `MX-series`, AMD Polaris `RX 500-series`, AMD Vega, and older Intel integrated GPUs) and lowers weighted/per-vertex pixel attributes to pure SM 6.0 hardware rasterizer interpolation and screen-space coarse derivatives—eliminating `0x80070057` pipeline refusals and black 3D scenes with audio playing.
 
@@ -212,4 +212,4 @@ Get-FileHash .\Lucas_CELL.exe -Algorithm SHA256
 
 | File | Size | Expected `SHA-256` |
 |---|---|---|
-| **`Lucas_CELL.exe`** | `110.07 MB` | `88ff52cf6e6ced278944f4bf9d2c7d4e842ea77d11bec9bb85669cffe6762366` |
+| **`Lucas_CELL.exe`** | `110.07 MB` | `7cfd42a143d49e9d5103f6cc7eb3a150b358ad8dcedc1b66d664621c4c6a8ae7` |

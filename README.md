@@ -212,4 +212,4 @@ Get-FileHash .\Lucas_CELL.exe -Algorithm SHA256
 
 | File | Size | Expected `SHA-256` |
 |---|---|---|
-| **`Lucas_CELL.exe`** | `110.07 MB` | `b66339a837661d86967787625bbf7394905e2403d6e1096c4fc399401b6d1748` |
+| **`Lucas_CELL.exe`** | `110.07 MB` | `88ff52cf6e6ced278944f4bf9d2c7d4e842ea77d11bec9bb85669cffe6762366` |

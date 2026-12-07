@@ -68,7 +68,7 @@ Everything required to configure, pre-warm, launch, upscale, and recover a run i
 |---|---|---|---|---|---|
 | **Weak PC / Entry Notebook** | `4 Cores / 8 Threads` · `8–16 GB` RAM | `2–3 GB` VRAM (Entry GeForce / Radeon / Integrated) | **`WEAK PC 30 FPS`** | `640x360` (`FSR 3.1 UltraPerf`) -> `1280x720` | **Max Stability / 30 FPS Cap** |
 | **Budget Desktop / Laptop** | `4–6 Cores` · `12–16 GB` RAM | `4 GB` VRAM (GTX 1050 Ti / 1650 / RX 560 / 570 / 6500) | **`WEAK PC 30 FPS`** (`540p`) | `960x540` (`FSR 3.1 Perf`) -> `1280x720` / `1080p` | **30 FPS Locked** |
-| **Mainstream & AMD Radeon** | `6–8 Cores` · `16 GB` RAM | `6–8 GB` VRAM (RX 580 / 6600 / 7600 / RTX 2060 / 3060 / 4060) | **`BALANCED / RADEON`** | `960x540` or `1280x720` (`FSR 3.1` / `DLSS`) -> `1080p` | **45–60 FPS** |
+| **Mainstream & AMD Radeon** | `6–8 Cores` · `16 GB` RAM | `6–8 GB` VRAM (RX 500-series / 6600 / 7600 / RTX 2060 / 3060 / 4060) | **`BALANCED / RADEON`** | `960x540` or `1280x720` (`FSR 3.1` / `DLSS`) -> `1080p` | **45–60 FPS** |
 | **High-End Desktop** | `8+ Cores` · `32+ GB` RAM | `10–24 GB` VRAM (RX 6800+ / 7800+ / RTX 3080+ / 4070+) | **`HIGH QUALITY`** | `1280x720` / `1080p+` (`FSR 3.1` / `DLSS Quality`) -> `1440p/4K` | **60+ FPS** |
 
 ---
@@ -88,6 +88,7 @@ On `2–4 GB` GPUs, older runtimes faced a harsh trade-off: disabling two-sided 
 - **Wave64 & Sub-Wave32 Lowering (`WaveLaneCountMin = 64` Fix):** Automatically lowers console Wave32 compute shaders (`WaveActiveOp`, `WavePrefixOp`, `WaveActiveBallot`, `WaveReadLaneAt`, `WaveReadLaneFirst`, `v_mbcnt`) into isolated 32-lane sub-halves inside 64-lane waves on Wave64-only GPUs (AMD GCN4 Polaris & AMD Vega), and falls back cleanly on adapters without hardware Conservative Rasterization (`ConservativeRasterizationTier = 0`).
 - **Non-ReBAR Submission Guard:** Automatically sets `RELAY=0` on AMD Radeon and `<= 3.5 GB` non-Upload-Heap adapters to prevent asynchronous fence-ahead timeouts (`0x887A0006` / `0x887A0005`).
 - **SM 6.0 Non-Barycentric Hardware Lowering (Legacy & Budget GPUs):** Automatically detects GPUs without SM 6.1 hardware `SV_Barycentrics` (`BarycentricsSupported == false`, such as NVIDIA Pascal `GTX 10-series` / `MX-series`, AMD Polaris `RX 500-series`, AMD Vega, and older Intel integrated GPUs) and lowers weighted/per-vertex pixel attributes to pure SM 6.0 hardware rasterizer interpolation and screen-space coarse derivatives—eliminating `0x80070057` pipeline refusals and black 3D scenes with audio playing.
+- **Software Mesh Shader Emulation (`MeshShaderTier = 0` World & Character Geometry Fix):** Automatically lowers all `34,000+` console NGG Mesh Shader pipelines (`MS` / `MS + PS`) into paired SM 6.6 Compute Shaders + Passthrough Vertex Shaders backed by an on-GPU compacted ring buffer and `ExecuteIndirect(DRAW)` whenever the host GPU lacks hardware Mesh Shaders (AMD Polaris `RX 500-series`, AMD Vega, NVIDIA Pascal `GTX 10-series` / `MX-series`, and integrated GPUs)—restoring full 3D buildings, roads, terrain, vehicles, and character/pedestrian bodies instead of rendering only sky and billboard foliage, while keeping character skinning buffers synchronized in dedicated VRAM (`CHARACTER_WAIT=1`, `LDS_MESH_FREE=1`).
 
 ### 4. Embedded Upscaling (`AMD FSR 3.1.6` & `NVIDIA DLSS`) + Sub-Millisecond Pacing
 - Automatically extracts and wires `amd_fidelityfx_upscaler_dx12.dll` (`FSR 3.1.6`), NVIDIA Streamline (`DLSS`), and `D3D12Core.dll` (`Agility 1.614`) on first launch.
@@ -212,4 +213,4 @@ Get-FileHash .\Lucas_CELL.exe -Algorithm SHA256
 
 | File | Size | Expected `SHA-256` |
 |---|---|---|
-| **`Lucas_CELL.exe`** | `110.07 MB` | `7cfd42a143d49e9d5103f6cc7eb3a150b358ad8dcedc1b66d664621c4c6a8ae7` |
+| **`Lucas_CELL.exe`** | `110.07 MB` | `955d1f2a9750bbb1102789db9c8180952dbbba3ffca0ba09381a97c7e53fa804` |

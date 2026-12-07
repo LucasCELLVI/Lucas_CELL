@@ -1,2 +1,211 @@
-# Lucas_CELL
-Single-File Native Windows Direct3D 12 Runtime, Shader Translator &amp; Weak-PC 30 FPS Studio Launcher (AMD Radeon / FSR 3.1.6 · NVIDIA DLSS · Agility 1.614 · Offline)
+<div align="center">
+
+# LUCAS_CELL
+
+**Next-Generation Native Windows Direct3D 12 Translation Runtime, Shader Compiler & Weak-PC Studio Launcher**
+
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=for-the-badge)](../../releases/latest)
+[![Graphics](https://img.shields.io/badge/Direct3D%2012-Agility%201.614%20(SM%206.6%2B)-10B981?style=for-the-badge)](../../releases/latest)
+[![Upscaling](https://img.shields.io/badge/Upscaling-AMD%20FSR%203.1.6%20%7C%20NVIDIA%20DLSS-ED1C24?style=for-the-badge)](../../releases/latest)
+[![GPU Support](https://img.shields.io/badge/GPUs-AMD%20Radeon%20%7C%20NVIDIA%20%7C%20Intel-8B5CF6?style=for-the-badge)](../../releases/latest)
+[![Distribution](https://img.shields.io/badge/Single%20Binary-Lucas__CELL.exe%20%C2%B7%20Offline-F97316?style=for-the-badge)](../../releases/latest)
+
+[**Download `Lucas_CELL.exe` (`v2.0.0`)**](../../releases/latest) · [**Architecture**](#technical-architecture) · [**Hardware Tiers**](#system-requirements--hardware-tiers) · [**Setup Guide**](#quick-start--setup) · [**Troubleshooting**](#troubleshooting--error-codes)
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> **Clean-Room Software Notice:** `Lucas_CELL` is an independent native Windows compatibility runtime and hardware optimizer. This repository distributes **zero** title executables, game assets, archives, cryptographic keys, or proprietary console SDK files. Users must supply their own legally obtained software files.
+
+---
+
+## Table of Contents
+
+1. [Overview & Philosophy](#overview--philosophy)
+2. [Why `LUCAS_CELL`? (Comparison)](#why-lucas_cell)
+3. [System Requirements & Hardware Tiers](#system-requirements--hardware-tiers)
+4. [Technical Architecture](#technical-architecture)
+5. [Quick Start & Setup (`Lucas_CELL.exe` Only)](#quick-start--setup)
+6. [Studio Launcher Tabs & Essential Controls](#studio-launcher-tabs--essential-controls)
+7. [In-Game Overlay, Mouse/Keyboard Hooks & Hotkeys](#in-game-overlay-mousekeyboard-hooks--hotkeys)
+8. [Data, Cache & Isolated Save Directory Layout](#data-cache--isolated-save-directory-layout)
+9. [Command-Line Interface (CLI) Reference](#command-line-interface-cli-reference)
+10. [Troubleshooting & Error Codes (`0x8007000E`, `0x887A0006`, TDR)](#troubleshooting--error-codes)
+11. [Integrity Verification (`SHA-256`)](#integrity-verification-sha-256)
+
+---
+
+## Overview & Philosophy
+
+**Lucas_CELL** is a standalone, 100% offline native Rust desktop launcher and Xbox Series (`Scarlett x64`) -> Windows Direct3D 12 translation runtime engineered **preferentially for low-end PCs, 8–16 GB RAM notebooks, 4–8 core CPUs, and 2–4 GB VRAM GPUs** (AMD Radeon, NVIDIA GeForce, and Intel), while scaling seamlessly up to high-VRAM enthusiast rigs.
+
+Everything required to configure, pre-warm, launch, upscale, and recover a run is compiled into **one single portable executable (`Lucas_CELL.exe`, ~110 MB)**—bundling Microsoft Direct3D 12 Agility SDK `1.614`, AMD FidelityFX DX12 (`FSR 3.1.6`), and NVIDIA Streamline (`DLSS`) internally with zero `.NET`, Electron, or external script dependencies.
+
+---
+
+## Why `LUCAS_CELL`?
+
+| Capability | Traditional Script / Multi-File Runners | `LUCAS_CELL v2.0.0` |
+|---|---|---|
+| **Installation** | Loose `.zip` folders, `.cmd` / `.bat` path scripts, manual DLL drops | **Single `Lucas_CELL.exe`** — drop anywhere and double-click |
+| **2–4 GB Low-VRAM GPUs** | Severe PCIe thrashing, `200+ ms` CPU buffer snapshots, or OOM crashes | **Smart `>= 1 MiB` GDDR buffer reservation** + GPU hash-compare (`~0.5–1.0 ms` CPU prep) |
+| **8–16 GB System RAM** | `12+ GB` pagefile spill & `0x8007000E` command-list reset crashes | **`TEX_PARK=0` (`+640 MB` free RAM)**, `16 MiB` pool trimming (`4s` release) & adaptive commit guard |
+| **Sub-720p Weak-PC Scaling** | Manual flags or broken non-RTX upscaler selection | **1-Step `360p` / `540p` / `626p` / `720p`** auto-wired to embedded **AMD FSR 3.1.6** or **DLSS** |
+| **AMD Radeon (`0x1002`)** | `amdxc64.dll` structured-buffer compiler hangs & non-ReBAR TDR resets | **Fat structured-buffer splitting**, Wave64 lowering & automatic `RELAY=0` hang guard |
+| **Startup Video & Interiors** | Skipped/corrupted green video planes & pitch-black non-RT rooms | **Clean Bink YUV decoding** + zero-compute **Fast Indoor Fill (`constant:0.35`)** |
+| **Launcher RAM/CPU Cost** | Heavy background `.NET` / webview resident in memory | **`< 2 MB` RAM (`EmptyWorkingSet`) & `0.00%` CPU** hibernation during gameplay |
+
+---
+
+## System Requirements & Hardware Tiers
+
+- **Operating System:** Windows 10 (20H2 or newer, 64-bit) or Windows 11 (64-bit). *Shader Model 6.6+ is enabled automatically on Windows 10 via the embedded Direct3D 12 Agility `1.614` runtime.*
+- **Storage:** SSD strongly recommended (NVMe or SATA SSD) for streaming archive reads and persistent pipeline cache I/O.
+
+| Hardware Tier | CPU & System RAM | GPU & Dedicated VRAM | Recommended `LUCAS_CELL` Profile | Internal 3D Scene -> Output | Target |
+|---|---|---|---|---|---|
+| **Weak PC / Entry Notebook** | `4 Cores / 8 Threads` · `8–16 GB` RAM | `2–3 GB` VRAM (Entry GeForce / Radeon / Integrated) | **`WEAK PC 30 FPS`** | `640x360` (`FSR 3.1 UltraPerf`) -> `1280x720` | **Max Stability / 30 FPS Cap** |
+| **Budget Desktop / Laptop** | `4–6 Cores` · `12–16 GB` RAM | `4 GB` VRAM (GTX 1050 Ti / 1650 / RX 560 / 570 / 6500) | **`WEAK PC 30 FPS`** (`540p`) | `960x540` (`FSR 3.1 Perf`) -> `1280x720` / `1080p` | **30 FPS Locked** |
+| **Mainstream & AMD Radeon** | `6–8 Cores` · `16 GB` RAM | `6–8 GB` VRAM (RX 580 / 6600 / 7600 / RTX 2060 / 3060 / 4060) | **`BALANCED / RADEON`** | `960x540` or `1280x720` (`FSR 3.1` / `DLSS`) -> `1080p` | **45–60 FPS** |
+| **High-End Desktop** | `8+ Cores` · `32+ GB` RAM | `10–24 GB` VRAM (RX 6800+ / 7800+ / RTX 3080+ / 4070+) | **`HIGH QUALITY`** | `1280x720` / `1080p+` (`FSR 3.1` / `DLSS Quality`) -> `1440p/4K` | **60+ FPS** |
+
+---
+
+## Technical Architecture
+
+### 1. Smart Two-Sided VRAM & Buffer Placement (`>= 1 MiB` Reservation)
+On `2–4 GB` GPUs, older runtimes faced a harsh trade-off: disabling two-sided card tracking forced thousands of refused buffers onto single-sided CPU tracking (`~88.7 ms` `memcpy` snapshots + `~119.2 ms` `memcmp` readbacks per frame), whereas enabling it blindly filled dedicated GDDR VRAM with `1,400+` tiny `4–64 KB` startup buffers and starved heavy gameplay compute buffers.
+- **`LUCAS_CELL` Solution:** Enforces a `1,024 KB` (`1 MiB`) minimum size threshold for device-local GDDR VRAM admission on `<= 4.5 GB` GPUs while keeping GPU-hashed second-side tracking active in shared memory for smaller buffers—slashing CPU submission preparation to **`~0.5–1.0 ms/frame`** with **`0.0 ms` CPU snapshots**.
+
+### 2. 8–16 GB RAM Commit Guard & Pagefile-Thrash Elimination
+- **Adaptive Commit Floor:** Scales virtual memory commit floors dynamically by physical host RAM (`1,024 MB` on `<= 8 GB`, `1,536 MB` on `<= 16 GB`, `2,560 MB` on `<= 24 GB`) and reduces system-drive pagefile growth reserve from `8 GiB -> 2 GiB`, preventing false boot pipeline refusals that previously caused black menus or missing 3D geometry on 16 GB laptops.
+- **Unlocked Physical RAM (`TEX_PARK=0` & `POOL_TRIM=1`):** Disables non-pageable parked D3D12 texture heaps on `<= 2.6 GB` VRAM adapters (immediately freeing **`640+ MB`** of locked RAM), shrinks PC staging/shared pool blocks from `64 MiB -> 16 MiB` with `4-second` idle reclamation, caps ahead-of-time texture copy staging to `16 MiB` (`-83.3%`), and trims DirectStorage staging buffers to `64 MB`.
+
+### 3. AMD Radeon (`0x1002`) Shader Translator & Queue Protections
+- **Fat Structured-Buffer Splitting:** Automatically splits wide structured-buffer cascades in translated DXIL shaders to prevent register-spill hangs inside `amdxc64.dll`.
+- **Wave64 & Typed-UAV Lowering:** Cleanly handles Wave64 lane/ballot masks, null typed-UAV views, and glass alpha-prepass hazards on AMD architectures.
+- **Non-ReBAR Submission Guard:** Automatically sets `RELAY=0` on AMD Radeon and `<= 3.5 GB` non-Upload-Heap adapters to prevent asynchronous fence-ahead timeouts (`0x887A0006` / `0x887A0005`).
+
+### 4. Embedded Upscaling (`AMD FSR 3.1.6` & `NVIDIA DLSS`) + Sub-Millisecond Pacing
+- Automatically extracts and wires `amd_fidelityfx_upscaler_dx12.dll` (`FSR 3.1.6`), NVIDIA Streamline (`DLSS`), and `D3D12Core.dll` (`Agility 1.614`) on first launch.
+- Uses Win32 `CreateWaitableTimerExW(CREATE_WAITABLE_TIMER_HIGH_RESOLUTION)` (`< 0.5 ms` sleep jitter vs. `15.6 ms` OS ticks), split D3D12 command-list submission (`SUBMIT_SPLIT=2`), and zero per-pass timestamp query overhead (`CARD_METER=0`, `CARD_LEDGER=0`).
+
+---
+
+## Quick Start & Setup
+
+Because `Lucas_CELL` is a **single self-contained executable**, setup takes less than 15 seconds:
+
+1. **Download:** Grab **`Lucas_CELL.exe`** from the [**Latest Release**](../../releases/latest) page.
+2. **Place Executable:** Move **`Lucas_CELL.exe`** into your unpacked title folder (next to `title_master.exe`), or keep it in its own folder and click **`LOCATE GAME`** on first launch.
+3. **Select Profile:** Open **`Lucas_CELL.exe`**. On the **`PLAY`** tab, click one of the 1-click hardware presets:
+   - **`WEAK PC 30 FPS`** — for 2–4 GB VRAM GPUs, entry CPUs, and 8–16 GB RAM notebooks.
+   - **`BALANCED / RADEON`** — for 4–8 GB AMD Radeon & mainstream GTX/RTX cards.
+   - **`HIGH QUALITY`** — for 8+ GB VRAM desktops.
+4. *(Optional)* Enable **`AUTO-WARM SHADERS: ON`** on the top pill if launching for the first time after a GPU driver update to pre-compile cached pipelines before gameplay.
+5. **Launch:** Click **`LAUNCH`**. The launcher automatically optimizes process priority (`ABOVE_NORMAL` + HighQoS + MMCSS GPU Priority 8) and hibernates itself to `< 2 MB` RAM / `0.00%` CPU.
+
+---
+
+## Studio Launcher Tabs & Essential Controls
+
+- **`PLAY` Tab:** Readiness badge, **Auto-Warm Shaders** toggle, **Launch**, **Boost PC & RAM** (`EmptyWorkingSet` across background processes), **Locate Game**, quick **Save Profile** switcher, live GPU/VRAM/RAM/Cache summary cards, and 1-click hardware profiles.
+- **`SETTINGS` Tab (Single Clean Page):**
+  - `Performance Preset` · `FPS Target` (`30` / `35` / `40` / `45` / `60` / `Uncapped`)
+  - `3D Render Resolution` (`640x360` / `960x540` / `1113x626` / `1280x720` — auto-configures FSR 3.1 or DLSS)
+  - `Display Output Size` (`1280x720` / `1920x1080` / `Auto`) · `Borderless Fullscreen`
+  - `Texture Quality` (`Low` / `Half Size` / `Medium` / `High`) · `Indoor Lighting` (`Fast Indoor Fill` / `Balanced GI` / `Off`)
+  - `Frame Generation (2x)` *(keep `Off` on `<= 4 GB` VRAM GPUs)*
+  - `Mouse & Keyboard Controls` · `In-Game FPS Counter` · `Graphics Adapter (GPU)` · `Launcher Theme`
+- **`TOOLS & SAVES` Tab:** Executable path inspector, **Warm Shaders**, **Clean Bloat** (purges stale `.dmp` crash dumps and old image caches), **Move Cache** (1-click relocation to your secondary SSD/drive with the most free space), **Fix TDR (30s)**, **Safe Recovery**, **Open Logs**, and **Isolated Save Profiles Manager** (`+ New Profile`, `Duplicate Active`, `Switch`, `Delete`).
+
+---
+
+## In-Game Overlay, Mouse/Keyboard Hooks & Hotkeys
+
+| Hotkey | Context | Function |
+|---|---|---|
+| **`F1`** | In-Game | Open / close live settings overlay (100% synced with `Lucas_CELL.exe`) |
+| **`F3`** | In-Game | Toggle compact real-time FPS & frametime badge |
+| **`F8`** | In-Game | Toggle vehicle camera auto-centering |
+| **`F9`** | In-Game | Toggle native 1:1 mouse camera capture (auto-releases on Pause/Map/F1) |
+| **`[` / `]`** | In-Game | Decrease / increase mouse camera sensitivity on the fly |
+| **`Q` / `E`** | Launcher | Cycle between `PLAY`, `SETTINGS`, and `TOOLS & SAVES` tabs |
+| **`Esc`** | Launcher | Return to `PLAY` tab |
+| **`F5`** | Launcher | Refresh live RAM, VRAM, shader cache counts, and crash diagnostics |
+
+---
+
+## Data, Cache & Isolated Save Directory Layout
+
+All user configuration, shader caches, logs, and saves are stored cleanly under `%LOCALAPPDATA%\Lucas_cell` (leaving your title directory untouched):
+
+```text
+%LOCALAPPDATA%\Lucas_cell\
+├── Lucas_cell-settings.txt      # Live engine & F1 overlay settings
+├── lucas_cell_launcher.txt      # Studio launcher preferences & active profile
+├── bindings.ini                 # Customizable Mouse & Keyboard keybinds + sensitivity
+├── folders.txt                  # Optional custom cache drive redirection path
+├── cache\                       # Persistent translated DXIL shaders & D3D12 PSO library
+├── data\                        # Default primary save container
+├── profiles\<ProfileName>\data\ # Isolated extra playthrough save containers
+└── logs\                        # Per-session telemetry (Lucas_cell-play-*.log) & crash diagnostics
+```
+
+---
+
+## Command-Line Interface (CLI) Reference
+
+`Lucas_CELL.exe` also functions as a full headless CLI tool for power users and automated testing:
+
+```powershell
+# Verify SDK extraction, CPU/GPU detection, Scarlett binary integrity, cache & TDR status
+.\Lucas_CELL.exe --self-test
+
+# Launch directly from CLI using saved hardware-calibrated settings
+.\Lucas_CELL.exe play "G:\Path\To\title_master.exe"
+
+# Pre-compile all previously encountered D3D12 pipelines offline to eliminate stutter
+.\Lucas_CELL.exe preload "G:\Path\To\TitleFolder" --used
+
+# Translate all Xbox Scarlett shaders ahead of time
+.\Lucas_CELL.exe translate "G:\Path\To\TitleFolder"
+```
+
+---
+
+## Troubleshooting & Error Codes
+
+### 1. `0x887A0006` (`DXGI_ERROR_DEVICE_HUNG`) or `0x887A0005` (`DEVICE_REMOVED`)
+- **Cause:** Windows' default 2-second GPU Timeout Detection & Recovery (`TdrDelay = 2s`) resets the graphics driver whenever a heavy first-time compute dispatch or shader compile takes longer than 2 seconds on entry-level or non-ReBAR GPUs.
+- **Fix:** Open `Lucas_CELL.exe` -> **`TOOLS & SAVES`** -> click **`FIX TDR (30s)`** (accept the Administrator prompt once, then **reboot Windows**). If a specific setting triggered a hang, click **`SAFE RECOVERY`** to reset to a known-safe baseline.
+
+### 2. `0x8007000E` (`E_OUTOFMEMORY`) or Sudden Exit During Loading on 8–16 GB RAM PCs
+- **Cause:** Windows pagefile disabled or `C:\` drive critically low on free space (`< 4 GB` free), starving DXGI shared commit.
+- **Fix:**
+  1. Ensure Windows Virtual Memory (**Pagefile**) is set to **System Managed** (or at least `16384 MB` on an SSD with free space).
+  2. In `Lucas_CELL.exe` -> **`TOOLS & SAVES`**, click **`CLEAN BLOAT`** and **`MOVE CACHE`** to relocate the `1.5+ GB` pipeline cache off `C:\` onto a larger drive.
+  3. Select the **`WEAK PC 30 FPS`** profile (`Texture Quality = Low`, `Frame Generation = Off`).
+
+### 3. Heavy Stutter or Long Pause on Very First Boot
+- **Cause:** Initial PE image translation + first-time D3D12 pipeline library creation (`2,000+` shaders).
+- **Fix:** Subsequent launches reuse the persistent disk cache in `%LOCALAPPDATA%\Lucas_cell\cache` and boot in seconds. Turn on **`AUTO-WARM SHADERS`** on the `PLAY` tab (or click **`WARM SHADERS`** in `TOOLS & SAVES`) after updating GPU drivers.
+
+### 4. Low FPS on 2 GB Notebook GPUs
+- **Fix:** Open **`SETTINGS`**, set **3D Render Resolution** to **`640x360 (Extreme FPS Boost)`**, **Display Output Size** to **`1280x720`**, **Texture Quality** to **`Low`**, **Indoor Lighting** to **`Fast Indoor Fill`**, and **Frame Generation** to **`Off`**, then click **`BOOST PC & RAM`** before pressing **`LAUNCH`**.
+
+---
+
+## Integrity Verification (`SHA-256`)
+
+Verify your `Lucas_CELL.exe` download in PowerShell:
+
+```powershell
+Get-FileHash .\Lucas_CELL.exe -Algorithm SHA256
+```
+
+| File | Size | Expected `SHA-256` |
+|---|---|---|
+| **`Lucas_CELL.exe`** | `110.07 MB` | `d219a2b8cf9c18d896c6e064a8c10dd3689dc9e19b6f025f85136a2412ebf6aa` |

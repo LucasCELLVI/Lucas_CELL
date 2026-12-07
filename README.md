@@ -87,6 +87,7 @@ On `2–4 GB` GPUs, older runtimes faced a harsh trade-off: disabling two-sided 
 - **Fat Structured-Buffer Splitting:** Automatically splits wide structured-buffer cascades in translated DXIL shaders to prevent register-spill hangs inside `amdxc64.dll`.
 - **Wave64 & Typed-UAV Lowering:** Cleanly handles Wave64 lane/ballot masks, null typed-UAV views, and glass alpha-prepass hazards on AMD architectures.
 - **Non-ReBAR Submission Guard:** Automatically sets `RELAY=0` on AMD Radeon and `<= 3.5 GB` non-Upload-Heap adapters to prevent asynchronous fence-ahead timeouts (`0x887A0006` / `0x887A0005`).
+- **SM 6.0 Non-Barycentric Hardware Lowering (Legacy & Budget GPUs):** Automatically detects GPUs without SM 6.1 hardware `SV_Barycentrics` (`BarycentricsSupported == false`, such as NVIDIA Pascal `GTX 10-series` / `MX-series`, AMD Polaris `RX 500-series`, AMD Vega, and older Intel integrated GPUs) and lowers weighted/per-vertex pixel attributes to pure SM 6.0 hardware rasterizer interpolation and screen-space coarse derivatives—eliminating `0x80070057` pipeline refusals and black 3D scenes with audio playing.
 
 ### 4. Embedded Upscaling (`AMD FSR 3.1.6` & `NVIDIA DLSS`) + Sub-Millisecond Pacing
 - Automatically extracts and wires `amd_fidelityfx_upscaler_dx12.dll` (`FSR 3.1.6`), NVIDIA Streamline (`DLSS`), and `D3D12Core.dll` (`Agility 1.614`) on first launch.
@@ -196,6 +197,9 @@ All user configuration, shader caches, logs, and saves are stored cleanly under 
 ### 4. Low FPS on 2 GB Notebook GPUs
 - **Fix:** Open **`SETTINGS`**, set **3D Render Resolution** to **`640x360 (Extreme FPS Boost)`**, **Display Output Size** to **`1280x720`**, **Texture Quality** to **`Low`**, **Indoor Lighting** to **`Fast Indoor Fill`**, and **Frame Generation** to **`Off`**, then click **`BOOST PC & RAM`** before pressing **`LAUNCH`**.
 
+### 5. Black Screen with Audio Playing on Weak / Legacy GPUs
+- **Fix:** Make sure you are running the latest **`Lucas_CELL.exe` (`v2.0.0`)** (which includes automatic SM 6.0 non-barycentric shader lowering for GTX 10-series / MX-series / Polaris / Vega / Intel GPUs and 2 GB VRAM texture admission), update your graphics driver so Direct3D 12 Shader Model 6.6+ is available via the bundled Agility `1.614` SDK, select **`WEAK PC 30 FPS`**, click **`FIX TDR (30s)`** once in **`TOOLS & SAVES`**, and ensure Windows Virtual Memory (**Pagefile**) has at least `16–24 GB` available on an SSD.
+
 ---
 
 ## Integrity Verification (`SHA-256`)
@@ -208,4 +212,4 @@ Get-FileHash .\Lucas_CELL.exe -Algorithm SHA256
 
 | File | Size | Expected `SHA-256` |
 |---|---|---|
-| **`Lucas_CELL.exe`** | `110.07 MB` | `6dfc20a98daef9bde691b8f140f21fa3a2b9e40719532aa24d76b624dca3866c` |
+| **`Lucas_CELL.exe`** | `110.07 MB` | `b66339a837661d86967787625bbf7394905e2403d6e1096c4fc399401b6d1748` |

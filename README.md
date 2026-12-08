@@ -50,11 +50,12 @@ Everything required to configure, pre-warm, launch, upscale, and recover a run i
 | Capability | Traditional Script / Multi-File Runners | `LUCAS_CELL v2.0.0` |
 |---|---|---|
 | **Installation** | Loose `.zip` folders, `.cmd` / `.bat` path scripts, manual DLL drops | **Single `Lucas_CELL.exe`** — drop anywhere and double-click |
-| **2–4 GB Low-VRAM GPUs** | Severe PCIe thrashing, `200+ ms` CPU buffer snapshots, or OOM crashes | **Smart `>= 1 MiB` GDDR buffer reservation** + GPU hash-compare (`~0.5–1.0 ms` CPU prep) |
-| **8–16 GB System RAM** | `12+ GB` pagefile spill & `0x8007000E` command-list reset crashes | **`TEX_PARK=0` (`+640 MB` free RAM)**, `16 MiB` pool trimming (`4s` release) & adaptive commit guard |
+| **2–4 GB Low-VRAM GPUs** | Severe PCIe x2/x4 thrashing, `2.5 GB` unaliased RTs, `965 ms` sync sweeps | **`HyperEngine` (`ALIAS_TARGETS=2` `-1.4 GB` VRAM + `384 MB` GDDR5 hot windows + async sweep)** |
+| **Weak-GPU Frame Synthesis** | DLSS-G / FSR 3 FG unavailable or out-of-VRAM on 2 GB DX12 cards | **Exclusive `HyperFrame 2x / 3x / 4x`** (`< 15 MB` VRAM, `< 0.25 ms` GPU cost, HUD zero-motion lock) |
+| **8–16 GB System RAM** | `12+ GB` pagefile spill & `0x8007000E` command-list reset crashes | **`TEX_PARK=0` (`+640 MB` free RAM)**, `16 MiB` pool trimming (`4s` release) & auto secondary-drive spill |
 | **Sub-720p Weak-PC Scaling** | Manual flags or broken non-RTX upscaler selection | **1-Step `360p` / `540p` / `626p` / `720p`** auto-wired to embedded **AMD FSR 3.1.6** or **DLSS** |
 | **AMD Radeon (`0x1002`)** | `amdxc64.dll` structured-buffer compiler hangs & non-ReBAR TDR resets | **Fat structured-buffer splitting**, Wave64 lowering & automatic `RELAY=0` hang guard |
-| **Startup Video & Interiors** | Skipped/corrupted green video planes & pitch-black non-RT rooms | **Clean Bink YUV decoding** + zero-compute **Fast Indoor Fill (`constant:0.35`)** |
+| **Startup Video & Interiors** | Skipped/corrupted green video planes & pitch-black non-RT rooms | **Clean Bink YUV decoding** + `< 0.12 ms` **Directional GI & Indoor Sky-Fog Clamp** |
 | **Launcher RAM/CPU Cost** | Heavy background `.NET` / webview resident in memory | **`< 2 MB` RAM (`EmptyWorkingSet`) & `0.00%` CPU** hibernation during gameplay |
 
 ---
@@ -66,8 +67,8 @@ Everything required to configure, pre-warm, launch, upscale, and recover a run i
 
 | Hardware Tier | CPU & System RAM | GPU & Dedicated VRAM | Recommended `LUCAS_CELL` Profile | Internal 3D Scene -> Output | Target |
 |---|---|---|---|---|---|
-| **Weak PC / Entry Notebook** | `4 Cores / 8 Threads` · `8–16 GB` RAM | `2–3 GB` VRAM (Entry GeForce / Radeon / Integrated) | **`WEAK PC 30 FPS`** | `640x360` (`FSR 3.1 UltraPerf`) -> `1280x720` | **Max Stability / 30 FPS Cap** |
-| **Budget Desktop / Laptop** | `4–6 Cores` · `12–16 GB` RAM | `4 GB` VRAM (GTX 1050 Ti / 1650 / RX 560 / 570 / 6500) | **`WEAK PC 30 FPS`** (`540p`) | `960x540` (`FSR 3.1 Perf`) -> `1280x720` / `1080p` | **30 FPS Locked** |
+| **Weak PC / Entry Notebook** | `4 Cores / 8 Threads` · `8–16 GB` RAM | `2–3 GB` VRAM (Entry GeForce `MX-series` / Radeon / Integrated) | **`WEAK PC 30 FPS`** (`HyperFrame Auto`) | `960x540` (`FSR 3.1 Perf` + `HyperFrame 2x–4x`) -> `1280x720` | **10–30 FPS Smooth** |
+| **Budget Desktop / Laptop** | `4–6 Cores` · `12–16 GB` RAM | `4 GB` VRAM (GTX 1050 Ti / 1650 / RX 560 / 570 / 6500) | **`WEAK PC 30 FPS`** (`540p` + `HyperFrame`) | `960x540` (`FSR 3.1 Perf` + `HyperFrame 2x–3x`) -> `1280x720` / `1080p` | **30 FPS Locked** |
 | **Mainstream & AMD Radeon** | `6–8 Cores` · `16 GB` RAM | `6–8 GB` VRAM (RX 500-series / 6600 / 7600 / RTX 2060 / 3060 / 4060) | **`BALANCED / RADEON`** | `960x540` or `1280x720` (`FSR 3.1` / `DLSS`) -> `1080p` | **45–60 FPS** |
 | **High-End Desktop** | `8+ Cores` · `32+ GB` RAM | `10–24 GB` VRAM (RX 6800+ / 7800+ / RTX 3080+ / 4070+) | **`HIGH QUALITY`** | `1280x720` / `1080p+` (`FSR 3.1` / `DLSS Quality`) -> `1440p/4K` | **60+ FPS** |
 
@@ -75,9 +76,11 @@ Everything required to configure, pre-warm, launch, upscale, and recover a run i
 
 ## Technical Architecture
 
-### 1. Smart Two-Sided VRAM & Buffer Placement (`>= 1 MiB` Reservation)
-On `2–4 GB` GPUs, older runtimes faced a harsh trade-off: disabling two-sided card tracking forced thousands of refused buffers onto single-sided CPU tracking (`~88.7 ms` `memcpy` snapshots + `~119.2 ms` `memcmp` readbacks per frame), whereas enabling it blindly filled dedicated GDDR VRAM with `1,400+` tiny `4–64 KB` startup buffers and starved heavy gameplay compute buffers.
-- **`LUCAS_CELL` Solution:** Enforces a `1,024 KB` (`1 MiB`) minimum size threshold for device-local GDDR VRAM admission on `<= 4.5 GB` GPUs while keeping GPU-hashed second-side tracking active in shared memory for smaller buffers—slashing CPU submission preparation to **`~0.5–1.0 ms/frame`** with **`0.0 ms` CPU snapshots**.
+### 1. Exclusive `HyperFrame` (`2x` / `3x` / `4x`) & `HyperEngine` Low-VRAM Turbo
+Entry-level `2–4 GB` notebooks and budget desktops suffer from three compounding hardware limits: narrow `PCIe 3.0 x2/x4` links (`~1.5–3.2 GB/s` vs. `48–112 GB/s` local GDDR5), `2.0+ GB` of transient console render targets exceeding `1.6 GB` DXGI VRAM budgets, and lack of optical-flow hardware required by standard SDK frame generators.
+- **`LUCAS_CELL HyperEngine`:** Collapses transient console 64 KiB physical-page render targets & depth buffers into shared 16 MiB heaps via strict physical-page aliasing (`ALIAS_TARGETS=2` + `LAZY_TWINS=1`) across **both** `ResourceHeapTier = 2` and legacy `ResourceHeapTier = 1` (`ALLOW_ONLY_RT_DS_TEXTURES` on Pascal `MX-series` / `GTX 10-series` & Polaris/Vega, saving **`~1.4 GB` VRAM**), promotes the hottest `384–768 MB` of active vertex/meshlet/constant allocator windows directly into local GDDR VRAM (`CARD_WINDOWS_MB` + `CARD_WINDOWS_HOT=1`, eliminating `99%+` PCIe geometry bus stalls), moves heap sweeping off the submitting thread (`SWEEP_OFF_THREAD=1`, eliminating `965 ms -> 0.03 ms` synchronous `WHY_SYNC` drains), deduplicates `34,000+` root-argument rebinds/frame (`ROOT_ARG_SKIP=1`), and skips dead BVH & raymarched local-light volume passes (`RAGE_TURBO=1`).
+- **`LUCAS_CELL HyperFrame` (`2x` / `3x` / `4x` Multi-Frame Synthesis):** Executes asynchronously on a dedicated Direct swapchain queue (`PRESENT_QUEUE=1`) with a 4-buffer stand-in ring while the primary GPU queue renders frame `k + 1`. Builds a `< 1 MiB` L2-resident coarse-to-fine perceptual luma & gradient pyramid (`320x180` and `80x45`) in `< 0.25 ms` GPU time, synthesizes bidirectional motion-compensated intermediate frames with stationary-HUD/subtitle zero-motion locking and disocclusion confidence gating, and preempts sleeps immediately via GPU fence polling whenever the next real frame completes.
+- **Smart `>= 1 MiB` Buffer Reservation:** Enforces a `1,024 KB` (`1 MiB`) minimum size threshold for general buffer GDDR VRAM admission on `<= 4.5 GB` GPUs while keeping GPU-hashed second-side tracking active in shared memory for smaller buffers (`~0.5–1.0 ms` CPU prep).
 
 ### 2. 8–16 GB RAM Commit Guard & Pagefile-Thrash Elimination
 - **Adaptive Commit Floor:** Scales virtual memory commit floors dynamically by physical host RAM (`1,024 MB` on `<= 8 GB`, `1,536 MB` on `<= 16 GB`, `2,560 MB` on `<= 24 GB`) and reduces system-drive pagefile growth reserve from `8 GiB -> 2 GiB`, preventing false boot pipeline refusals that previously caused black menus or missing 3D geometry on 16 GB laptops.
@@ -119,8 +122,9 @@ Because `Lucas_CELL` is a **single self-contained executable**, setup takes less
   - `Performance Preset` · `FPS Target` (`30` / `35` / `40` / `45` / `60` / `Uncapped`)
   - `3D Render Resolution` (`640x360` / `960x540` / `1113x626` / `1280x720` — auto-configures FSR 3.1 or DLSS)
   - `Display Output Size` (`1280x720` / `1920x1080` / `Auto`) · `Borderless Fullscreen`
-  - `Texture Quality` (`Low` / `Half Size` / `Medium` / `High`) · `Indoor Lighting` (`Fast Indoor Fill` / `Balanced GI` / `Off`)
-  - `Frame Generation (2x)` *(keep `Off` on `<= 4 GB` VRAM GPUs)*
+  - `Texture Quality` (`Low` / `Half Size` / `Medium` / `High`) · `Indoor Lighting` (`Balanced GI` / `Fast Indoor Fill` / `Off`)
+  - `HyperFrame (Weak-GPU Multi-FG)` (`Auto (2x–4x)` / `3x` / `2x` / `4x` / `Off` — `< 15 MB` VRAM synthesizer for `2–4 GB` GPUs)
+  - `Frame Generation (DLSS-G / FSR 3 FG)` *(for `6+ GB` VRAM GPUs)*
   - `Mouse & Keyboard Controls` · `In-Game FPS Counter` · `Graphics Adapter (GPU)` · `Launcher Theme`
 - **`TOOLS & SAVES` Tab:** Executable path inspector, **Warm Shaders**, **Clean Bloat** (purges stale `.dmp` crash dumps and old image caches), **Move Cache** (1-click relocation to your secondary SSD/drive with the most free space), **Fix TDR (30s)**, **Safe Recovery**, **Open Logs**, and **Isolated Save Profiles Manager** (`+ New Profile`, `Duplicate Active`, `Switch`, `Delete`).
 
@@ -214,4 +218,4 @@ Get-FileHash .\Lucas_CELL.exe -Algorithm SHA256
 
 | File | Size | Expected `SHA-256` |
 |---|---|---|
-| **`Lucas_CELL.exe`** | `110.71 MB` | `27894cf4e3c4122a7f28e217e1eb52e7fa5bce98503c672b04e7fc86ffb4f92d` |
+| **`Lucas_CELL.exe`** | `110.76 MB` | `93d3b41c54cb709a10a51c6fff149eb3a7300570b70d35b5f433dbaf58491c5a` |

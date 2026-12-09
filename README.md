@@ -50,8 +50,8 @@ Everything required to configure, pre-warm, launch, upscale, and recover a run i
 | Capability | Traditional Script / Multi-File Runners | `LUCAS_CELL v2.0.0` |
 |---|---|---|
 | **Installation** | Loose `.zip` folders, `.cmd` / `.bat` path scripts, manual DLL drops | **Single `Lucas_CELL.exe`** — drop anywhere and double-click |
-| **2–4 GB Low-VRAM GPUs** | Severe PCIe x2/x4 demotion, `2.5 GB` unaliased RTs, `965 ms` sync sweeps | **`HyperEngine` (`ALIAS_TARGETS=2` `-1.4 GB` VRAM + WDDM `RESIDENCY_HIGH` shield + async sweep)** |
-| **Weak-GPU Frame Synthesis** | DLSS-G / FSR 3 FG unavailable or out-of-VRAM on 2 GB DX12 cards | **Exclusive `HyperFrame 2.0` (`2x / 3x / 4x`)** (`< 15 MB` VRAM, `< 0.25 ms` GPU cost, anti-melt `1x` hitch gate) |
+| **2–4 GB Low-VRAM GPUs** | Severe PCIe x2/x4 demotion, `2.5 GB` unaliased RTs, `10s` sync PSO stalls | **`HyperEngine` (`NanoScale 1.0` `0 MB` upscaler + `ALIAS_TARGETS=2` + `RESIDENCY_HIGH` + async `16 ms` PSO cap)** |
+| **Weak-GPU Frame Synthesis** | DLSS-G / FSR 3 FG unavailable or out-of-VRAM on 2 GB DX12 cards | **Exclusive `HyperFrame 2.1` (`2x / 3x / 4x`)** (`< 15 MB` VRAM, `< 0.25 ms` GPU cost, anti-melt `1x` hitch gate) |
 | **Color & Visual Grading** | Washed-out SDR midtones or external ReShade DLL injection overhead | **Zero-VRAM `OKLab Color & Vibrance Engine`** (`Leonida Vivid` / `Cinema Filmic` / `Natural Clean`, `< 0.03 ms`) |
 | **8–16 GB System RAM** | `16+ GB` pagefile spill & `0x8007000E` command-list reset crashes | **Auto `CARD_ALL=0` on 8 GB RAM**, `TEX_PARK=0` (`+640 MB` RAM), `16 MiB` pool trim & secondary-drive spill |
 | **Sub-720p Weak-PC Scaling** | Manual flags or broken non-RTX upscaler selection | **1-Step `360p` / `540p` / `626p` / `720p`** auto-wired to embedded **AMD FSR 3.1.6** or **DLSS** |
@@ -221,4 +221,4 @@ Get-FileHash .\Lucas_CELL.exe -Algorithm SHA256
 
 | File | Size | Expected `SHA-256` |
 |---|---|---|
-| **`Lucas_CELL.exe`** | `110.78 MB` | `42fbbfe9a1505d429b865ccf5ee919b2593cab58e9b34e8a15414c2b2f4b3080` |
+| **`Lucas_CELL.exe`** | `110.80 MB` | `5ecd62ec8b8ef01757dd715008b8ce8a348f16e207ceecbf795da4397e75a445` |

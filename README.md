@@ -50,7 +50,7 @@ Everything required to configure, pre-warm, launch, upscale, and recover a run i
 | Capability | Traditional Script / Multi-File Runners | `LUCAS_CELL v2.0.0` |
 |---|---|---|
 | **Installation** | Loose `.zip` folders, `.cmd` / `.bat` path scripts, manual DLL drops | **Single `Lucas_CELL.exe`** — drop anywhere and double-click |
-| **2–4 GB Low-VRAM GPUs** | Severe PCIe x2/x4 demotion, `2.5 GB` unaliased RTs, `10s` sync PSO stalls | **`HyperEngine` (`NanoScale 1.0` `0 MB` upscaler + `ALIAS_TARGETS=2` + `RESIDENCY_HIGH` + async `16 ms` PSO cap)** |
+| **2–4 GB Low-VRAM GPUs** | Severe PCIe x2/x4 demotion, `2.5 GB` unaliased RTs, `10s` sync PSO stalls | **`HyperEngine` (`NanoScale 1.2` `0 MB` edge-adaptive upscaler + `ALIAS_TARGETS=2` + `RESIDENCY_HIGH` + async `28 ms` PSO cap)** |
 | **Weak-GPU Frame Synthesis** | DLSS-G / FSR 3 FG unavailable or out-of-VRAM on 2 GB DX12 cards | **Exclusive `HyperFrame 2.1` (`2x / 3x / 4x`)** (`< 15 MB` VRAM, `< 0.25 ms` GPU cost, anti-melt `1x` hitch gate) |
 | **Color & Visual Grading** | Washed-out SDR midtones or external ReShade DLL injection overhead | **Zero-VRAM `OKLab Color & Vibrance Engine`** (`Leonida Vivid` / `Cinema Filmic` / `Natural Clean`, `< 0.03 ms`) |
 | **8–16 GB System RAM** | `16+ GB` pagefile spill & `0x8007000E` command-list reset crashes | **Auto `CARD_ALL=0` on 8 GB RAM**, `TEX_PARK=0` (`+640 MB` RAM), `16 MiB` pool trim & secondary-drive spill |
@@ -221,4 +221,4 @@ Get-FileHash .\Lucas_CELL.exe -Algorithm SHA256
 
 | File | Size | Expected `SHA-256` |
 |---|---|---|
-| **`Lucas_CELL.exe`** | `110.80 MB` | `5ecd62ec8b8ef01757dd715008b8ce8a348f16e207ceecbf795da4397e75a445` |
+| **`Lucas_CELL.exe`** | `110.33 MB` | `cd9c20cb8f55990286a6eb7b0c6f594a609b1d610fe6abbe4ffb9f1db82787ac` |

@@ -50,8 +50,8 @@ Everything required to configure, pre-warm, launch, upscale, and recover a run i
 | Capability | Traditional Script / Multi-File Runners | `LUCAS_CELL v2.0.0` |
 |---|---|---|
 | **Installation** | Loose `.zip` folders, `.cmd` / `.bat` path scripts, manual DLL drops | **Single `Lucas_CELL.exe`** — drop anywhere and double-click |
-| **2–4 GB Low-VRAM GPUs** | Severe PCIe x2/x4 demotion, `2.7 GB` unaliased RTs, shimmering stipple grain, character tearing | **`HyperEngine` (Temporal `AMD FSR 3.1.6` anti-grain + `2 MiB` dual-pool `RT_DS`/`NON_RT_DS` aliasing + `PS4` `512p` textures + `CHARACTER_WAIT=1` + `CARD_STEPS_LEARN=1`)** |
-| **Weak-GPU Frame Synthesis** | DLSS-G / FSR 3 FG unavailable or out-of-VRAM on 2 GB DX12 cards | **Exclusive `HyperFrame 2.1` (`2x / 3x / 4x`)** (`< 15 MB` VRAM, `< 0.25 ms` GPU cost, anti-melt `1x` hitch gate) |
+| **2–4 GB Low-VRAM GPUs** | Severe PCIe x2/x4 demotion, `2.7 GB` unaliased RTs, shimmering stipple grain, character tearing | **`HyperEngine` (`HEAP_TWIN=1` direct `CBV_ALIGN` GDDR5 constants + `80 MB` hot GDDR5 windows + `TEX_PARK=2` whole-texture L0 parking + `2 MiB` dual-pool `RT_DS`/`NON_RT_DS` aliasing + Temporal `AMD FSR 3.1.6` + `PS4` `512p` textures + `AMBIENT_LITE=1` `150x` lighter GI)** |
+| **Weak-GPU Frame Synthesis** | DLSS-G / FSR 3 FG unavailable or out-of-VRAM on 2 GB DX12 cards | **Exclusive `HyperFrame 2.2` (`2x / 3x / 4x`)** (`< 15 MB` VRAM, `< 0.20 ms` `320x180` pyramid, smooth `3x / 4x` 25–30+ FPS synthesis) |
 | **Color & Visual Grading** | Washed-out SDR midtones or external ReShade DLL injection overhead | **Zero-VRAM `OKLab Color & Vibrance Engine`** (`Leonida Vivid` / `Cinema Filmic` / `Natural Clean`, `< 0.03 ms`) |
 | **8–16 GB System RAM** | `16+ GB` pagefile spill & `0x8007000E` command-list reset crashes | **Auto `CARD_ALL=0` on 8 GB RAM**, `TEX_PARK=0` (`+640 MB` RAM), `16 MiB` pool trim & secondary-drive spill |
 | **Sub-720p Weak-PC Scaling** | Manual flags or broken non-RTX upscaler selection | **1-Step `360p` / `540p` / `626p` / `720p`** auto-wired to embedded **AMD FSR 3.1.6** or **DLSS** |
@@ -221,4 +221,4 @@ Get-FileHash .\Lucas_CELL.exe -Algorithm SHA256
 
 | File | Size | Expected `SHA-256` |
 |---|---|---|
-| **`Lucas_CELL.exe`** | `110.34 MB` | `f156a1aa991da3f1b5c62e25d0e5bf92746924cd648bd2958e798e61d9e0e6a4` |
+| **`Lucas_CELL.exe`** | `110.34 MB` | `5d94cb92646ee1e962a7e81c1c9309ba779e1999b161a7b63956a132757e0515` |
